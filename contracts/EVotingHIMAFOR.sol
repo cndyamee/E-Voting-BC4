@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
+pragma experimental SMTChecker; // <--- TAMBAHAN UNTUK SMTCHECKER (Baris 3)
 
 // Library standar NFT ERC-721
 import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
@@ -30,7 +31,7 @@ contract EVotingHIMAFOR is ERC721 {
     // STATE VARIABLES
     // =====================================================
 
-    address public admin;
+    address public immutable admin;
 
     bool public electionOpen;
 
@@ -67,24 +68,24 @@ contract EVotingHIMAFOR is ERC721 {
     );
 
     event VoterRegistered(
-        address voter
+        address indexed voter
     );
 
     event VoterVerified(
-        address voter
+        address indexed voter
     );
 
     event ElectionOpened();
 
     event VoteCast(
-        address voter,
+        address indexed voter,
         uint256 candidateId
     );
 
     event ElectionClosed();
 
     event VotingNFTMinted(
-        address voter,
+        address indexed voter,
         uint256 tokenId
     );
 
@@ -280,6 +281,7 @@ contract EVotingHIMAFOR is ERC721 {
         // ---------------------------------------------
 
         candidates[_candidateId].voteCount++;
+        assert(candidates[_candidateId].voteCount >= 1); // <--- TAMBAHAN UNTUK SMTCHECKER (Baris 277)
 
 
         // Menandai pemilih sudah voting
@@ -293,14 +295,6 @@ contract EVotingHIMAFOR is ERC721 {
         uint256 tokenId = nextTokenId;
 
         nextTokenId++;
-
-
-        // Membuat NFT dan memberikannya kepada pemilih
-        _safeMint(
-            msg.sender,
-            tokenId
-        );
-
 
         // Data yang terhubung dengan NFT
         nftProjectData[tokenId] =
@@ -316,6 +310,13 @@ contract EVotingHIMAFOR is ERC721 {
             msg.sender,
             tokenId
         );
+        
+         // Membuat NFT dan memberikannya kepada pemilih
+        _safeMint(
+            msg.sender,
+            tokenId
+        );
+
     }
 
 
