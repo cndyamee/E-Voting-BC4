@@ -18,7 +18,7 @@ async function main() {
     const deploymentData = {
         contractName: "EVotingHIMAFOR",
         address: contractAddress,
-        network: "localhost",
+        network: hre.network.name,
         chainId: Number(network.chainId)
     };
 
